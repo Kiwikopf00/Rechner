@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Krypto Positionsrechner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 27, 34, 0.6);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background: radial-gradient(circle at top right, #1e293b, var(--bg-color) 70%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .calculator-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper span {
+            position: absolute;
+            left: 1.25rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 1rem 1rem 1rem 2.5rem;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+            background-color: rgba(15, 23, 42, 0.8);
+        }
+        
+        /* Remove number arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: var(--border);
+            margin: 2.5rem 0 2rem;
+        }
+
+        .result-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1.25rem;
+            background-color: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        
+        .result-group:hover {
+            background-color: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.08);
+            transform: translateY(-2px);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .result-value-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .result-value {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .result-value.highlight {
+            color: #60a5fa;
+            text-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
+        }
+
+        .copy-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover, .copy-btn:active {
+            background-color: rgba(255,255,255,0.1);
+            color: var(--text-main);
+            transform: scale(1.05);
+        }
+
+        .copy-btn.success {
+            color: var(--success);
+            border-color: var(--success);
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .copy-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--success);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 50;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .calculator-card {
+                padding: 2rem 1.5rem;
+                border-radius: 20px;
+            }
+            .result-value {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <div class="header">
+            <h1>Krypto Rechner</h1>
+            <p>Einfaches Positions & Risiko Management</p>
+        </div>
+
+        <div class="input-group">
+            <label for="risk">Risikobetrag</label>
+            <div class="input-wrapper">
+                <span>$</span>
+                <input type="number" id="risk" value="50" step="any" placeholder="0.00" inputmode="decimal">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="entry">Einstiegspreis (Entry)</label>
+            <div class="input-wrapper">
+                <span>$</span>
+                <input type="number" id="entry" step="any" placeholder="0.00" inputmode="decimal">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="sl">Stop-Loss Preis</label>
+            <div class="input-wrapper">
+                <span>$</span>
+                <input type="number" id="sl" step="any" placeholder="0.00" inputmode="decimal">
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="result-group">
+            <span class="result-label">Lot-Größe</span>
+            <div class="result-value-container">
+                <span class="result-value highlight" id="res-lot">0.00</span>
+                <button class="copy-btn" id="btn-lot" onclick="copyValue('res-lot', 'btn-lot')" title="Lot-Größe kopieren">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="result-group">
+            <span class="result-label">Stop-Loss</span>
+            <div class="result-value-container">
+                <span class="result-value" id="res-sl-display">0.00%</span>
+                <button class="copy-btn" id="btn-sl" onclick="copyValue('res-sl', 'btn-sl')" title="SL-Prozentsatz kopieren">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="result-group">
+            <span class="result-label">Take-Profit (2:1)</span>
+            <div class="result-value-container">
+                <span class="result-value" id="res-tp-display">0.00%</span>
+                <button class="copy-btn" id="btn-tp" onclick="copyValue('res-tp', 'btn-tp')" title="TP-Prozentsatz kopieren">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        Kopiert!
+    </div>
+
+    <script>
+        const riskInput = document.getElementById('risk');
+        const entryInput = document.getElementById('entry');
+        const slInput = document.getElementById('sl');
+        
+        const resLot = document.getElementById('res-lot');
+        const resSlDisplay = document.getElementById('res-sl-display');
+        const resTpDisplay = document.getElementById('res-tp-display');
+
+        // Store raw numeric values for copying without percentage signs
+        let rawValues = {
+            'res-lot': '0',
+            'res-sl': '0',
+            'res-tp': '0'
+        };
+
+        function formatDecimal(value) {
+            // Drop excessive decimals, but keep necessary ones
+            if (value >= 100) return value.toFixed(2);
+            if (value >= 1) return value.toFixed(4);
+            if (value >= 0.0001) return value.toFixed(5);
+            return value.toFixed(8); // Handle very small crypto amounts
+        }
+
+        function calculate() {
+            const risk = parseFloat(riskInput.value);
+            const entry = parseFloat(entryInput.value);
+            const sl = parseFloat(slInput.value);
+
+            // Validations
+            if (!isNaN(risk) && !isNaN(entry) && !isNaN(sl) && entry > 0 && sl > 0 && risk > 0 && entry !== sl) {
+                const diff = Math.abs(entry - sl);
+                
+                // Lot Size = Risk / |Entry - SL|
+                const lotSize = risk / diff;
+                
+                // SL % = (|Entry - SL| / Entry) * 100
+                const slPercent = (diff / entry) * 100;
+                
+                // TP % = SL % * 2 (for 2:1 CRV)
+                const tpPercent = slPercent * 2;
+
+                const formattedLot = formatDecimal(lotSize);
+                
+                // Update UI Display
+                resLot.textContent = formattedLot;
+                resSlDisplay.textContent = slPercent.toFixed(2) + '%';
+                resTpDisplay.textContent = tpPercent.toFixed(2) + '%';
+
+                // Save raw numbers for the copy function
+                rawValues['res-lot'] = formattedLot;
+                rawValues['res-sl'] = slPercent.toFixed(2);
+                rawValues['res-tp'] = tpPercent.toFixed(2);
+            } else {
+                resLot.textContent = '0.00';
+                resSlDisplay.textContent = '0.00%';
+                resTpDisplay.textContent = '0.00%';
+                
+                rawValues['res-lot'] = '0';
+                rawValues['res-sl'] = '0';
+                rawValues['res-tp'] = '0';
+            }
+        }
+
+        // Initialize calculation events
+        ['input', 'keyup', 'change'].forEach(evt => {
+            riskInput.addEventListener(evt, calculate);
+            entryInput.addEventListener(evt, calculate);
+            slInput.addEventListener(evt, calculate);
+        });
+
+        // Copy value functionality
+        let toastTimeout;
+        const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+        const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+        function copyValue(valueId, btnId) {
+            const val = rawValues[valueId];
+            if (val && val !== '0') {
+                navigator.clipboard.writeText(val).then(() => {
+                    showToast();
+                    animateButton(btnId);
+                }).catch(err => {
+                    console.error('Copy failed', err);
+                });
+            }
+        }
+
+        function animateButton(btnId) {
+            const btn = document.getElementById(btnId);
+            if(btn) {
+                btn.classList.add('success');
+                btn.innerHTML = checkIcon;
+                setTimeout(() => {
+                    btn.classList.remove('success');
+                    btn.innerHTML = copyIcon;
+                }, 2000);
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
